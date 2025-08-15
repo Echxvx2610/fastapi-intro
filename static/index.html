@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="static/index.css">
+    <title>FastAPI</title>
+</head>
+
+<body>
+    <header>
+        <nav class="navbar">
+            <ul>
+                <li><a href="http://127.0.0.1:8000/docs" id="btn-get-items">Ir a la documentación</a></li>
+            </ul>
+        </nav>
+    </header>
+    <div class="container-main">
+        <h1>Welcome to FastAPI</h1>
+        <p>Select an action to operate in API</p>
+        <div class="container">
+            <button id="btn-get-items">Fetch Items</button>
+            <button id="btn-post-items">Post Items</button>
+            <button id="btn-delete-items">Delete Items</button>
+            <button id="btn-consult">Consult Item</button>
+        </div>
+        <div id="items"></div>
+    </div>
+    <script>
+        // get items
+        document.getElementById('btn-get-items').onclick = async function () {
+            try {
+                const response = await fetch('/items/');
+                const data = await response.json();
+                const itemsDiv = document.getElementById('items');
+                itemsDiv.innerHTML = '<h2 style="text-align: center; color: #333;">...::: Items :::...</h2>';
+
+                if (data.items && Object.keys(data.items).length > 0) {
+                    for (const [id, item] of Object.entries(data.items)) {
+                        const listItem = document.createElement('li');
+                        listItem.textContent = `ID: ${id}, Name: ${item.name}, Description: ${item.description}`;
+                        itemsDiv.appendChild(listItem);
+                    }
+                } else {
+                    itemsDiv.innerHTML += '<p>No items found.</p>';
+                }
+            } catch (error) {
+                console.error('Error fetching items:', error);
+                document.getElementById('items').innerHTML = '<p>Error loading items.</p>';
+            }
+        };
+        // post items
+        document.getElementById('btn-post-items').onclick = async function () {
+            try {
+                // ruta backend /items/{nombre}/{description}
+                const itemName = prompt('Enter item name:');
+                const itemDescription = prompt('Enter item description:');
+                if (!itemName || !itemDescription) {
+                    alert('Both name and description are required.');
+                    return;
+                }
+                fetch(`/items/${itemName}/${itemDescription}`, {
+                    method: 'POST',
+                });
+            } catch (error) {
+                console.error('Error adding item:', error);
+                alert('Error adding item.');
+            }
+        };
+        // delete items
+        document.getElementById("btn-delete-items").onclick = async function () {
+            try {
+                const itemId = prompt('Enter item ID to delete:');
+                if (!itemId) {
+                    alert('Item ID is required.');
+                    return;
+                }
+                const response = await fetch(`/items/${itemId}`, {
+                    method: 'DELETE',
+                });
+                if (response.ok) {
+                    alert('Item deleted successfully.');
+                } else {
+                    alert('Error deleting item.');
+                }
+            } catch (error) {
+                console.error('Error deleting item:', error);
+                alert('Error deleting item.');
+            }
+        };
+
+        // consult item
+        document.getElementById("btn-consult").onclick = async function () {
+            try {
+                const itemId = prompt('Enter item ID to consult:');
+                if (!itemId) {
+                    alert('Item ID is required.');
+                    return;
+                }
+                const response = await fetch(`/items/${itemId}`);
+                if (response.ok) {
+                    const data = await response.json();
+                    alert(JSON.stringify(data, null, 2));
+                } else {
+                    alert('Item not found.');
+                }
+            } catch (error) {
+                console.error('Error consulting item:', error);
+                alert('Error consulting item.');
+            }
+        };
+    </script>
+</body>
+
+</html>
